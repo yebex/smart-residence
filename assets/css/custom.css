@@ -1,0 +1,64 @@
+/* SmartResidence — Stylesheet Kustom & Standar Mobile-First */
+body {
+    font-family: 'Inter', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Safe area padding untuk perangkat iPhone (notch/home indicator) */
+.pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0.75rem);
+}
+
+@keyframes pulseFast {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+}
+
+.animate-pulse-fast {
+    animation: pulseFast 1.1s infinite;
+}
+
+@keyframes slideUpSheet {
+    from {
+        transform: translateY(100%);
+        opacity: 0.6;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.mobile-sheet-enter {
+    animation: slideUpSheet 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Mencegah auto-zoom browser mobile saat fokus input */
+@media (max-width: 640px) {
+    input, select, textarea {
+        font-size: 16px !important;
+    }
+}
+
+/* Aturan cetak laporan PDF bersih tanpa tombol navigasi */
+@media print {
+    header,
+    #mobile-bottom-nav,
+    #global-sos-banner,
+    #toast-container,
+    button {
+        display: none !important;
+    }
+    body {
+        background: #ffffff !important;
+    }
+}

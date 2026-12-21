@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="theme-color" content="#2563eb">
+    <title>SmartResidence v5.4 — Manajemen Perumahan Terpadu</title>
+    <link rel="manifest" href="./manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./assets/css/custom.css">
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- Top Quick-Switch & System Bar -->
+    <div class="bg-slate-900 text-white px-3 pt-3 pb-2.5 text-xs border-b border-slate-800 relative z-40">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-2 py-0.5 rounded-md bg-blue-600 font-bold text-[10px] tracking-wider uppercase">SR v5.4</span>
+                <span class="text-slate-400 text-[11px]">Ganti Profil Demo:</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-demo-role="rt" onclick="window.quickSwitchRole('rt')" class="cursor-pointer touch-manipulation select-none min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-blue-600 active:scale-95 text-[11px] font-bold transition whitespace-nowrap">👑 RT</button>
+                <button type="button" data-demo-role="bendahara" onclick="window.quickSwitchRole('bendahara')" class="cursor-pointer touch-manipulation select-none min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-600 active:scale-95 text-[11px] font-bold transition whitespace-nowrap">💰 Bendahara</button>
+                <button type="button" data-demo-role="admin_it" onclick="window.quickSwitchRole('admin_it')" class="cursor-pointer touch-manipulation select-none min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-purple-600 active:scale-95 text-[11px] font-bold transition whitespace-nowrap">💻 Admin IT</button>
+                <button type="button" data-demo-role="satpam" onclick="window.quickSwitchRole('satpam')" class="cursor-pointer touch-manipulation select-none min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-600 active:scale-95 text-[11px] font-bold transition whitespace-nowrap">🛡️ Satpam</button>
+                <button type="button" data-demo-role="warga" onclick="window.quickSwitchRole('warga')" class="cursor-pointer touch-manipulation select-none min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 active:scale-95 text-[11px] font-bold transition whitespace-nowrap">🏠 Warga</button>
+                <button type="button" onclick="window.resetDemoData()" class="cursor-pointer touch-manipulation select-none min-h-[36px] px-2.5 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-800 active:scale-95 text-rose-200 border border-rose-800 text-[11px] font-bold transition whitespace-nowrap" title="Kembalikan data awal">↻ Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global SOS Banner -->
+    <div id="global-sos-banner" class="hidden bg-rose-600 text-white px-4 py-3 shadow-lg z-40">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-1 rounded-lg bg-white text-rose-700 font-extrabold text-xs animate-pulse-fast shrink-0">🚨 DARURAT SOS</span>
+                <div id="global-sos-text" class="text-xs sm:text-sm font-bold leading-snug"></div>
+            </div>
+            <button type="button" onclick="resolveSOSAlert()" class="w-full sm:w-auto min-h-[40px] px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-bold shadow-xs">
+                ✓ Tangani & Matikan Sirene
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Header (Two-Row Layout so Menu Never Collides or Clips) -->
+    <header id="app-header" class="hidden bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-2xs">
+        <div class="max-w-7xl mx-auto px-3.5 sm:px-4 py-2.5 space-y-2">
+            <!-- Row 1: Brand & User Session -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-sm shadow-xs shrink-0">SR</div>
+                    <div class="min-w-0">
+                        <div class="font-extrabold text-slate-900 text-sm sm:text-base leading-tight truncate">Paguyuban Permata Hijau</div>
+                        <div id="header-user-info" class="text-[11px] text-slate-500 font-medium truncate">Memuat sesi...</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <span id="header-role-badge" class="hidden sm:inline-block px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold whitespace-nowrap"></span>
+                    <button type="button" onclick="logoutUser()" class="min-h-[36px] px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 active:scale-95 text-xs font-bold text-slate-700 transition">
+                        Keluar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Row 2: Dedicated Full-Width Navigation Row -->
+            <nav id="main-nav-tabs" class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 w-full"></nav>
+        </div>
+    </header>
+
+    <!-- LOGIN SCREEN -->
+    <main id="login-screen" class="flex-1 flex items-start sm:items-center justify-center p-4 pt-5">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200 p-5 sm:p-7 space-y-5">
+            <div class="text-center space-y-1.5">
+                <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white font-extrabold text-xl flex items-center justify-center mx-auto shadow-md">SR</div>
+                <h1 class="text-xl font-extrabold text-slate-900">Masuk ke SmartResidence</h1>
+                <p class="text-xs text-slate-500">Ketuk langsung salah satu profil demo di bawah atau masuk via OTP / Sosial Media</p>
+            </div>
+
+            <!-- Direct Demo One-Tap Grid -->
+            <div class="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-2.5">
+                <div class="text-xs font-extrabold text-blue-950 flex items-center justify-between">
+                    <span>⚡ Masuk Instan Demo Profil (1-Ketuk):</span>
+                    <span class="text-[10px] font-semibold text-blue-700">Tanpa OTP</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <button type="button" data-demo-role="rt" onclick="window.quickSwitchRole('rt')" class="cursor-pointer touch-manipulation select-none min-h-[44px] px-3 py-2 rounded-xl bg-white hover:bg-blue-600 hover:text-white active:scale-95 text-blue-900 border border-blue-200 text-xs font-extrabold shadow-2xs transition">👑 Ketua RT</button>
+                    <button type="button" data-demo-role="bendahara" onclick="window.quickSwitchRole('bendahara')" class="cursor-pointer touch-manipulation select-none min-h-[44px] px-3 py-2 rounded-xl bg-white hover:bg-emerald-600 hover:text-white active:scale-95 text-emerald-900 border border-emerald-200 text-xs font-extrabold shadow-2xs transition">💰 Bendahara</button>
+                    <button type="button" data-demo-role="admin_it" onclick="window.quickSwitchRole('admin_it')" class="cursor-pointer touch-manipulation select-none min-h-[44px] px-3 py-2 rounded-xl bg-white hover:bg-purple-600 hover:text-white active:scale-95 text-purple-900 border border-purple-200 text-xs font-extrabold shadow-2xs transition">💻 Admin IT</button>
+                    <button type="button" data-demo-role="satpam" onclick="window.quickSwitchRole('satpam')" class="cursor-pointer touch-manipulation select-none min-h-[44px] px-3 py-2 rounded-xl bg-white hover:bg-amber-600 hover:text-white active:scale-95 text-amber-900 border border-amber-200 text-xs font-extrabold shadow-2xs transition">🛡️ Satpam</button>
+                    <button type="button" data-demo-role="warga" onclick="window.quickSwitchRole('warga')" class="col-span-2 sm:col-span-2 cursor-pointer touch-manipulation select-none min-h-[44px] px-3 py-2 rounded-xl bg-white hover:bg-indigo-600 hover:text-white active:scale-95 text-indigo-900 border border-indigo-200 text-xs font-extrabold shadow-2xs transition">🏠 Warga (Unit A-12)</button>
+                </div>
+            </div>
+
+            <div class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Atau Pilih Akun Manual <span class="text-rose-600">*</span></label>
+                    <select id="login-profile-select" class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm sm:text-xs font-semibold text-slate-800">
+                        <option value="rt">👑 Bpk. Hendra Wijaya — Ketua RT 05 (Unit A-01)</option>
+                        <option value="bendahara">💰 Ibu Ratna Sari — Bendahara Klaster (Unit B-04)</option>
+                        <option value="admin_it">💻 Raka Pratama — Admin IT & Sistem (Unit C-08)</option>
+                        <option value="satpam">🛡️ Pak Dedi Kurniawan — Komandan Satpam (Pos Utama)</option>
+                        <option value="warga">🏠 Bpk. Budi Santoso — Warga Penghuni (Unit A-12)</option>
+                    </select>
+                </div>
+
+                <!-- WhatsApp OTP -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                    <label class="block text-xs font-bold text-slate-800">Login via Nomor WhatsApp OTP</label>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="tel" id="login-wa-phone" value="081288990011" placeholder="0812xxxxxxxx" class="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm sm:text-xs font-mono">
+                        <button type="button" onclick="sendMockWhatsAppOTP()" class="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold">Kirim OTP</button>
+                    </div>
+                    <div id="otp-verify-box" class="hidden space-y-2 pt-1">
+                        <div id="otp-hint-banner" class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl font-medium"></div>
+                        <div class="flex gap-2">
+                            <input type="text" id="login-otp-input" maxlength="6" placeholder="6 digit OTP" class="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono tracking-widest text-center font-bold">
+                            <button type="button" onclick="verifyWhatsAppOTP()" class="min-h-[44px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-bold">Verifikasi</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative flex py-1 items-center">
+                    <div class="grow border-t border-slate-200"></div>
+                    <span class="shrink mx-3 text-[11px] text-slate-400 font-semibold">ATAU SOSIAL MEDIA</span>
+                    <div class="grow border-t border-slate-200"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="loginWithSocial('Google')" class="min-h-[44px] py-2.5 px-3 rounded-xl border border-slate-300 hover:bg-slate-50 active:scale-95 text-xs font-bold text-slate-800 flex items-center justify-center gap-2 transition">
+                        <span class="text-rose-600 font-extrabold text-sm">G</span> Akun Google
+                    </button>
+                    <button type="button" onclick="loginWithSocial('Facebook')" class="min-h-[44px] py-2.5 px-3 rounded-xl border border-slate-300 hover:bg-slate-50 active:scale-95 text-xs font-bold text-slate-800 flex items-center justify-center gap-2 transition">
+                        <span class="text-blue-600 font-extrabold text-sm">f</span> Facebook
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MAIN WORKSPACE CONTAINER -->
+    <div id="app-workspace" class="hidden flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-4 pt-4 pb-24 md:pb-8 space-y-4 sm:space-y-5">
+
+        <!-- TAB 1: PORTAL WARGA -->
+        <section id="view-warga" class="app-view space-y-4 sm:space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-2xs">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="warga-unit-badge" class="px-2.5 py-0.5 rounded-lg bg-blue-600 text-white text-xs font-extrabold">Unit A-12</span>
+                        <span id="warga-status-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold"></span>
+                    </div>
+                    <h2 id="warga-welcome-title" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1.5">Halo, Bpk. Budi Santoso</h2>
+                    <p id="warga-fee-breakdown" class="text-xs text-slate-500 mt-0.5"></p>
+                </div>
+                <button type="button" onclick="triggerSOSAlert()" class="w-full sm:w-auto min-h-[46px] px-4 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-extrabold shadow-md transition flex items-center justify-center gap-2">
+                    <span>🚨 TOMBOL PANIK SOS</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200">
+                <button type="button" onclick="switchWargaSubTab('iuran')" id="wsub-btn-iuran" class="wsub-btn min-h-[42px] px-2.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white text-center leading-tight">💳 Iuran OCR</button>
+                <button type="button" onclick="switchWargaSubTab('tamu')" id="wsub-btn-tamu" class="wsub-btn min-h-[42px] px-2.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 text-center leading-tight">🎫 Tamu & Paket</button>
+                <button type="button" onclick="switchWargaSubTab('komunitas')" id="wsub-btn-komunitas" class="wsub-btn min-h-[42px] px-2.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 text-center leading-tight">🗳️ Komunitas</button>
+            </div>
+
+            <div id="wsub-panel-iuran" class="wsub-panel grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="font-bold text-slate-900 text-sm">Upload Bukti Transfer (Smart OCR)</h3>
+                        <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">Jalur Hijau Auto-Lunas</span>
+                    </div>
+                    <div id="warga-bill-card" class="p-4 rounded-2xl bg-slate-900 text-white space-y-2"></div>
+                    <p class="text-xs text-slate-500">Pilih simulasi pemindaian struk transfer untuk menguji deteksi OCR otomatis dan validasi anti-duplikat SHA-256:</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button type="button" onclick="runSmartOCRSimulation('valid')" class="min-h-[44px] py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold transition">✓ Struk Valid (Lunas)</button>
+                        <button type="button" onclick="runSmartOCRSimulation('mismatch')" class="min-h-[44px] py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white text-xs font-bold transition">⚠ Salah Kode Unik</button>
+                        <button type="button" onclick="runSmartOCRSimulation('duplicate')" class="min-h-[44px] py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-bold transition">✕ Struk Duplikat</button>
+                    </div>
+                    <div id="ocr-result-box" class="hidden p-3.5 rounded-xl border text-xs space-y-1"></div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs space-y-3">
+                    <h3 class="font-bold text-slate-900 text-sm">Riwayat Pembayaran Unit</h3>
+                    <div id="warga-payment-history" class="space-y-2.5"></div>
+                </div>
+            </div>
+
+            <div id="wsub-panel-tamu" class="wsub-panel hidden grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs space-y-4">
+                    <h3 class="font-bold text-slate-900 text-sm">Buat Undangan Tamu (Self-Service QR Pass)</h3>
+                    <form onsubmit="createGuestPass(event)" class="space-y-3 text-xs">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Nama Tamu / Kurir Khusus <span class="text-rose-600">*</span></label>
+                            <input type="text" id="gp-name" required placeholder="Contoh: Bpk. Andi / Teknisi AC" class="w-full min-h-[44px] px-3 py-2.5 rounded-xl border border-slate-300">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Pelat Kendaraan</label>
+                                <input type="text" id="gp-plate" placeholder="B 1234 XYZ" class="w-full min-h-[44px] px-3 py-2.5 rounded-xl border border-slate-300 font-mono uppercase">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Keperluan <span class="text-rose-600">*</span></label>
+                                <input type="text" id="gp-purpose" required placeholder="Kunjungan Keluarga" class="w-full min-h-[44px] px-3 py-2.5 rounded-xl border border-slate-300">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full min-h-[44px] py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold">Generate QR Pass & Tautan WhatsApp</button>
+                    </form>
+                    <div id="warga-guest-passes" class="space-y-2 pt-2"></div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-900 text-sm">Titip Paket Kurir di Pos Satpam</h3>
+                        <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-bold">PIN 4 Digit Aman</span>
+                    </div>
+                    <p class="text-xs text-slate-500">Tunjukkan PIN 4 digit di bawah kepada satpam gerbang saat mengambil paket Anda:</p>
+                    <div id="warga-parcels-list" class="space-y-2.5"></div>
+                </div>
+            </div>
+
+            <div id="wsub-panel-komunitas" class="wsub-panel hidden grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-900 text-sm">E-Voting Terverifikasi</h3>
+                        <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold">1 Unit = 1 Suara</span>
+                    </div>
+                    <div id="warga-evoting-box" class="space-y-3"></div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs space-y-3">
+                    <h3 class="font-bold text-slate-900 text-sm">Reservasi Fasilitas Umum</h3>
+                    <form onsubmit="submitFacilityBooking(event)" class="space-y-2.5 text-xs">
+                        <select id="fasum-name" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                            <option value="Balai Warga Utama">Balai Warga Utama</option>
+                            <option value="Lapangan Bulutangkis & Basket">Lapangan Bulutangkis & Basket</option>
+                            <option value="Area Gazebo Taman Tengah">Area Gazebo Taman Tengah</option>
+                        </select>
+                        <input type="date" id="fasum-date" required class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300">
+                        <input type="text" id="fasum-event" required placeholder="Nama Acara (Misal: Arisan Blok)" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300">
+                        <button type="submit" class="w-full min-h-[44px] py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold">Booking Jadwal Fasum</button>
+                    </form>
+                    <div id="warga-fasum-list" class="space-y-2 pt-1"></div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-900 text-sm">Direktori UMKM Warga</h3>
+                        <button type="button" onclick="openAddUMKMModal()" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">+ Daftarkan</button>
+                    </div>
+                    <div id="warga-umkm-list" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: BENDAHARA & KAS -->
+        <section id="view-bendahara" class="app-view hidden space-y-4 sm:space-y-5">
+            <div id="bendahara-readonly-banner" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs flex items-start sm:items-center gap-3">
+                <span class="text-lg">🔒</span>
+                <div>
+                    <div class="font-bold">Mode Pantau Saja (Read-Only — Pemisahan Wewenang Keuangan)</div>
+                    <div>Perubahan data transaksi hanya dapat dilakukan oleh <strong>Bendahara</strong>.</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                    <div class="text-[11px] font-bold text-slate-500">SALDO KAS LINGKUNGAN</div>
+                    <div id="kpi-kas-balance" class="text-base sm:text-xl font-extrabold text-emerald-700 mt-1">Rp 0</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                    <div class="text-[11px] font-bold text-slate-500">KEPATUHAN BULAN INI</div>
+                    <div id="kpi-compliance" class="text-base sm:text-xl font-extrabold text-blue-700 mt-1">0%</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                    <div class="text-[11px] font-bold text-slate-500">ANTREAN KUNING</div>
+                    <div id="kpi-yellow-queue" class="text-base sm:text-xl font-extrabold text-amber-600 mt-1">0</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                    <div class="text-[11px] font-bold text-slate-500">UNIT TERDAFTAR</div>
+                    <div id="kpi-total-units" class="text-base sm:text-xl font-extrabold text-slate-900 mt-1">0 Unit</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
+                <div class="space-y-4 sm:space-y-5">
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3">
+                        <h3 class="font-bold text-slate-900 text-sm">Antrean Verifikasi Kuning (Selisih/Manual)</h3>
+                        <div id="bendahara-yellow-list" class="space-y-2.5"></div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3 text-xs">
+                        <h3 class="font-bold text-slate-900 text-sm">Kalkulator Pro-Rata & Denda</h3>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block font-bold text-slate-600 mb-1">Tarif IPKL+IPL</label>
+                                <input type="number" id="calc-base-fee" value="250000" class="w-full min-h-[44px] px-2.5 py-2 rounded-xl border border-slate-300 font-mono">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-600 mb-1">Tgl Masuk (1-30)</label>
+                                <input type="number" id="calc-entry-day" value="15" min="1" max="30" class="w-full min-h-[44px] px-2.5 py-2 rounded-xl border border-slate-300 font-mono">
+                            </div>
+                        </div>
+                        <button type="button" onclick="calculateProRataFee()" class="w-full min-h-[44px] py-2.5 rounded-xl bg-slate-900 active:scale-95 text-white font-bold">Hitung Tagihan Pro-Rata</button>
+                        <div id="calc-prorata-result" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 font-semibold"></div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-sm">Buku Besar Kas (Immutable Audit Ledger)</h3>
+                            <p class="text-[11px] text-slate-500">Catatan kas terkunci; kesalahan dicatat melalui jurnal koreksi</p>
+                        </div>
+                        <div class="grid grid-cols-2 sm:flex gap-2 bendahara-action-btn">
+                            <button type="button" onclick="openNewExpenseModal()" class="min-h-[42px] px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-bold">+ Pengeluaran</button>
+                            <button type="button" onclick="issueNewMonthlyBills()" class="min-h-[42px] px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-bold">Tagihan Baru</button>
+                        </div>
+                    </div>
+                    <div id="kas-ledger-mobile" class="md:hidden space-y-2.5"></div>
+                    <div class="hidden md:block overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-slate-500">
+                                    <th class="py-2.5 px-3">Waktu & Ref</th>
+                                    <th class="py-2.5 px-3">Keterangan</th>
+                                    <th class="py-2.5 px-3">Nominal</th>
+                                    <th class="py-2.5 px-3">Metode</th>
+                                    <th class="py-2.5 px-3 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="kas-ledger-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: KARYAWAN & PATROLI QR -->
+        <section id="view-karyawan" class="app-view hidden grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-4">
+                <div>
+                    <h3 class="font-bold text-slate-900 text-base">Absensi QR Pos Sekali Ketuk (&lt;5 Detik)</h3>
+                    <p class="text-xs text-slate-500">Jadwal sif terkunci otomatis dari database Admin + validasi GPS pos</p>
+                </div>
+                <div class="space-y-3 text-xs">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1.5">Pilih Petugas Bertugas</label>
+                        <select id="att-staff-select" class="w-full min-h-[44px] px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold"></select>
+                    </div>
+                    <button type="button" onclick="submitQRCheckIn()" class="w-full min-h-[48px] py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold shadow-sm transition">
+                        📷 Pindai QR Pos & Check-In Sekarang
+                    </button>
+                </div>
+                <div class="space-y-2 pt-2">
+                    <div class="font-bold text-xs text-slate-700">Log Kehadiran Hari Ini</div>
+                    <div id="attendance-log-list" class="space-y-2"></div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">Patroli Ronda Checkpoint QR</h3>
+                        <p class="text-xs text-slate-500">Pindai 4 titik checkpoint QR secara berurutan saat keliling</p>
+                    </div>
+                    <button type="button" onclick="resetPatrolCheckpoints()" class="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-600 hover:bg-slate-100 shrink-0">Reset Rute</button>
+                </div>
+                <div id="patrol-checkpoints-list" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+        <!-- TAB 4: POS JAGA SATPAM -->
+        <section id="view-satpam" class="app-view hidden space-y-4 sm:space-y-5">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-extrabold text-slate-900 text-base">Terminal Pos Jaga Gerbang Utama</h2>
+                    <p class="text-xs text-slate-500">Pemindai QR Guest Pass, deteksi Blacklist kendaraan, & manajemen titip paket</p>
+                </div>
+                <label class="flex items-center justify-between sm:justify-start gap-2.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-300 cursor-pointer text-xs font-bold">
+                    <span>📡 Mode Offline-First Pos</span>
+                    <input type="checkbox" id="offline-mode-toggle" onchange="toggleOfflineMode(this.checked)" class="w-4 h-4 rounded text-blue-600">
+                </label>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-4">
+                    <h3 class="font-bold text-slate-900 text-sm">1. Undangan QR Guest Pass Warga</h3>
+                    <div id="satpam-pending-passes" class="space-y-2"></div>
+                    <hr class="border-slate-200">
+                    <h3 class="font-bold text-slate-900 text-sm">2. Catat Tamu Walk-In (Auto-Masking NIK)</h3>
+                    <form onsubmit="submitWalkInGuest(event)" class="space-y-2.5 text-xs">
+                        <input type="text" id="wi-name" required placeholder="Nama Lengkap Tamu *" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <input type="text" id="wi-nik" required maxlength="16" placeholder="16 Digit NIK *" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 font-mono">
+                            <input type="text" id="wi-plate" required placeholder="Pelat (Coba: B 9999 XX)" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 font-mono uppercase">
+                        </div>
+                        <select id="wi-unit" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white"></select>
+                        <button type="submit" class="w-full min-h-[46px] py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold">Catat Tamu Masuk</button>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3">
+                    <h3 class="font-bold text-slate-900 text-sm">Log Tamu di Dalam Komplek</h3>
+                    <div id="satpam-active-guests" class="space-y-2.5"></div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3">
+                    <h3 class="font-bold text-slate-900 text-sm">Terima Titipan Paket Kurir</h3>
+                    <form onsubmit="receiveCourierParcel(event)" class="space-y-2.5 text-xs">
+                        <select id="parcel-unit" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white"></select>
+                        <input type="text" id="parcel-courier" required placeholder="Ekspedisi & Nama Kurir (Misal: J&T - Budi)" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300">
+                        <button type="submit" class="w-full min-h-[46px] py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold">Simpan Paket & Generate PIN 4 Digit</button>
+                    </form>
+                    <div id="satpam-parcels-list" class="space-y-2 pt-2"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: KONTROL ADMIN -->
+        <section id="view-admin" class="app-view hidden space-y-4 sm:space-y-5">
+            <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-2xs">
+                <div>
+                    <label for="admin-sub-select" class="block text-xs font-extrabold text-slate-900">Sub-Menu Kontrol Admin</label>
+                    <p class="text-[11px] text-slate-500">Pilih modul pengelolaan master data, RBAC, keamanan, atau audit</p>
+                </div>
+                <select id="admin-sub-select" onchange="switchAdminSubTab(this.value)" class="w-full sm:w-80 min-h-[44px] px-3.5 py-2 rounded-xl border border-blue-300 bg-blue-50/50 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="pengurus">👑 Pengurus & Matriks RBAC</option>
+                    <option value="warga">🏠 Data Warga, IPKL/IPL & KTP/KK</option>
+                    <option value="karyawan">🛡️ Data Karyawan Lapangan</option>
+                    <option value="komunitas">🚫 Blacklist Kendaraan & E-Voting</option>
+                    <option value="audit">📜 Log Audit Perubahan Sistem</option>
+                </select>
+            </div>
+
+            <!-- 5A. Data Pengurus & Matriks RBAC -->
+            <div id="admin-panel-pengurus" class="admin-panel bg-white rounded-2xl p-4 sm:p-5 shadow-2xs border border-slate-200 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-bold text-slate-900 text-base sm:text-lg">Struktur Pengurus RT & Hak Akses (RBAC)</h2>
+                        <p class="text-xs text-slate-500">Penambahan pengurus baru memerlukan persetujuan ganda (Multi-Approval) dari Ketua RT & Bendahara</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:flex gap-2">
+                        <button type="button" onclick="openManageCommitteeDropdownsModal('positions')" class="min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 active:scale-95 text-slate-800 text-xs font-bold transition">✎ Kelola Dropdown</button>
+                        <button type="button" onclick="openAddCommitteeModal()" class="min-h-[42px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-bold shadow-2xs transition">+ Ajukan Pengurus Baru</button>
+                    </div>
+                </div>
+                <div id="pending-committee-box" class="space-y-2"></div>
+                <div id="admin-committee-mobile" class="md:hidden space-y-3"></div>
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-slate-500">
+                                <th class="py-3 px-4">Nama & Unit</th>
+                                <th class="py-3 px-4">Jabatan & Role RBAC</th>
+                                <th class="py-3 px-4">WhatsApp Login</th>
+                                <th class="py-3 px-4">Masa Bakti</th>
+                                <th class="py-3 px-4">Status</th>
+                                <th class="py-3 px-4 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-committee-tbody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+
+                <!-- Matriks RBAC -->
+                <div class="pt-3 space-y-2">
+                    <h3 class="font-bold text-slate-900 text-sm">Matriks Kontrol Hak Akses (RBAC)</h3>
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="w-full text-left border-collapse text-xs min-w-[640px]">
+                            <thead class="bg-slate-50 text-slate-700">
+                                <tr class="border-b border-slate-200">
+                                    <th class="py-2.5 px-3">Modul / Fitur Sistem</th>
+                                    <th class="py-2.5 px-3 text-center">👑 Ketua RT</th>
+                                    <th class="py-2.5 px-3 text-center">💰 Bendahara</th>
+                                    <th class="py-2.5 px-3 text-center">💻 Admin IT</th>
+                                    <th class="py-2.5 px-3 text-center">🛡️ Satpam</th>
+                                    <th class="py-2.5 px-3 text-center">🏠 Warga</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <tr>
+                                    <td class="py-2 px-3 font-semibold">1. Portal Warga</td>
+                                    <td class="py-2 px-3 text-center text-emerald-700 font-bold">✓ Akses Unit</td>
+                                    <td class="py-2 px-3 text-center text-emerald-700 font-bold">✓ Akses Unit</td>
+                                    <td class="py-2 px-3 text-center text-emerald-700 font-bold">✓ Akses Unit</td>
+                                    <td class="py-2 px-3 text-center text-slate-400">✕ Terkunci</td>
+                                    <td class="py-2 px-3 text-center text-emerald-700 font-bold">✓ Akses Unit</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-3 font-semibold">2. Bendahara & Kas</td>
+                                    <td class="py-2 px-3 text-center text-amber-700 font-bold">👁️ Read-Only</td>
+                                    <td class="py-2 px-3 text-center text-emerald-700 font-bold">✓ Penuh</td>
+                                    <td class="py-2 px-3 text-center text-amber-700 font-bold">👁️ Read-Only</td>
+                                    <td class="py-2 px-3 text-center text-slate-400">✕ Terkunci</td>
+                                    <td class="py-2 px-3 text-center text-slate-400">✕ Terkunci</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-3 font-semibold">3. Karyawan & Patroli QR</td>
+                                    <td class="py-2 px-3 text-center text-emerald-700 font-bold">✓ Penuh</td>
+                                    <td class="py-2 px-3 text-center text-slate-400">✕ Terkunci</td>
+                                    <td class="py-2 px-3 text-center text-emerald-700 font-bold">✓ Penuh</td>
+                                    <td class="py-2 px-3 text-center text-emerald-700 font-bold">✓ Penuh</td>
+                                    <td class="py-2 px-3 text-center text-slate-400">✕ Terkunci</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-3 font-semibold">4. Pos Jaga Satpam</td>
+                                    <td class="py-2 px-3 text-center text-emerald-700 font-bold">✓ Penuh</td>
+                                    <td class="py-2 px-3 text-center text-slate-400">✕ Terkunci</td>
+                                    <td class="py-2 px-3 text-center text-emerald-700 font-bold">✓ Penuh</td>
+                                    <td class="py-2 px-3 text-center text-emerald-700 font-bold">✓ Penuh</td>
+                                    <td class="py-2 px-3 text-center text-slate-400">✕ Terkunci</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-3 font-semibold">5. Kontrol Admin</td>
+                                    <td class="py-2 px-3 text-center text-emerald-700 font-bold">✓ Penuh</td>
+                                    <td class="py-2 px-3 text-center text-amber-700 font-bold">✓ Approval</td>
+                                    <td class="py-2 px-3 text-center text-emerald-700 font-bold">✓ Penuh (Teknis)</td>
+                                    <td class="py-2 px-3 text-center text-slate-400">✕ Terkunci</td>
+                                    <td class="py-2 px-3 text-center text-slate-400">✕ Terkunci</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-3 font-semibold">6. Laporan Terpadu</td>
+                                    <td class="py-2 px-3 text-center text-emerald-700 font-bold">✓ Ekspor</td>
+                                    <td class="py-2 px-3 text-center text-emerald-700 font-bold">✓ Ekspor</td>
+                                    <td class="py-2 px-3 text-center text-emerald-700 font-bold">✓ Ekspor</td>
+                                    <td class="py-2 px-3 text-center text-slate-400">✕ Terkunci</td>
+                                    <td class="py-2 px-3 text-center text-emerald-700 font-bold">✓ Transparansi</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5B. Data Warga -->
+            <div id="admin-panel-warga" class="admin-panel hidden bg-white rounded-2xl p-4 sm:p-5 shadow-2xs border border-slate-200 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-bold text-slate-900 text-base sm:text-lg">Master Data Warga, IPKL/IPL & KTP/KK</h2>
+                        <p class="text-xs text-slate-500">Custom & edit blok rumah, status hunian, tarif IPKL & IPL, kode unik random, dan unggah KTP/KK</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:flex gap-2">
+                        <button type="button" onclick="openManageResidentDropdownsModal('blocks')" class="min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 active:scale-95 text-slate-800 text-xs font-bold transition">✎ Kelola Dropdown</button>
+                        <button type="button" onclick="openAddResidentModal()" class="min-h-[42px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-bold shadow-2xs transition">+ Tambah Unit Warga</button>
+                    </div>
+                </div>
+                <div id="admin-residents-mobile" class="md:hidden space-y-3"></div>
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-slate-500">
+                                <th class="py-3 px-4">Blok & Unit</th>
+                                <th class="py-3 px-4">Penghuni & NIK</th>
+                                <th class="py-3 px-4">Dokumen KTP/KK</th>
+                                <th class="py-3 px-4">Rincian IPKL + IPL</th>
+                                <th class="py-3 px-4">Kode Unik</th>
+                                <th class="py-3 px-4">Status</th>
+                                <th class="py-3 px-4 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-residents-tbody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 5C. Data Karyawan -->
+            <div id="admin-panel-karyawan" class="admin-panel hidden bg-white rounded-2xl p-4 sm:p-5 shadow-2xs border border-slate-200 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-bold text-slate-900 text-base sm:text-lg">Master Data Karyawan Lapangan</h2>
+                        <p class="text-xs text-slate-500">Kelola & edit penuh data karyawan serta opsi dropdown (Divisi, Penempatan Zona, Jadwal Sif)</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:flex gap-2">
+                        <button type="button" onclick="openManageStaffDropdownsModal('divisions')" class="min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 active:scale-95 text-slate-800 text-xs font-bold transition">✎ Kelola Dropdown</button>
+                        <button type="button" onclick="openAddStaffModal()" class="min-h-[42px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-bold shadow-2xs transition">+ Tambah Karyawan</button>
+                    </div>
+                </div>
+                <div id="admin-staff-mobile" class="md:hidden space-y-3"></div>
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-slate-500">
+                                <th class="py-3 px-4">ID & Nama Petugas</th>
+                                <th class="py-3 px-4">Divisi</th>
+                                <th class="py-3 px-4">Penempatan Zona</th>
+                                <th class="py-3 px-4">Jadwal Sif Tetap</th>
+                                <th class="py-3 px-4">Status Akses</th>
+                                <th class="py-3 px-4 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-staff-tbody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 5D. Blacklist & E-Voting -->
+            <div id="admin-panel-komunitas" class="admin-panel hidden grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3">
+                    <h3 class="font-bold text-slate-900 text-sm">Blacklist Pelat Nomor Kendaraan</h3>
+                    <form onsubmit="addBlacklistPlate(event)" class="flex flex-col sm:flex-row gap-2 text-xs">
+                        <input type="text" id="bl-plate" required placeholder="Pelat Nomor (B 1234 XX)" class="w-full sm:w-40 min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 font-mono uppercase">
+                        <input type="text" id="bl-reason" required placeholder="Alasan Pemblokiran" class="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-slate-300">
+                        <button type="submit" class="min-h-[44px] px-4 py-2 rounded-xl bg-rose-600 active:scale-95 text-white font-bold">Blokir</button>
+                    </form>
+                    <div id="admin-blacklist-list" class="space-y-2"></div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3">
+                    <h3 class="font-bold text-slate-900 text-sm">Buat Sesi E-Voting RT Baru</h3>
+                    <form onsubmit="createNewPoll(event)" class="space-y-2.5 text-xs">
+                        <input type="text" id="poll-question" required placeholder="Pertanyaan Voting (Misal: Renovasi Pos Satpam)" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input type="text" id="poll-opt1" required placeholder="Opsi 1 (Setuju)" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300">
+                            <input type="text" id="poll-opt2" required placeholder="Opsi 2 (Tidak Setuju)" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300">
+                        </div>
+                        <button type="submit" class="w-full min-h-[44px] py-2.5 rounded-xl bg-blue-600 active:scale-95 text-white font-bold">Terbitkan E-Voting</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 5E. Log Audit -->
+            <div id="admin-panel-audit" class="admin-panel hidden bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3">
+                <h3 class="font-bold text-slate-900 text-base">Jejak Audit Perubahan Sistem (Immutable Audit Trail)</h3>
+                <div id="admin-audit-list" class="space-y-2 text-xs"></div>
+            </div>
+        </section>
+
+        <!-- TAB 6: LAPORAN TERPADU -->
+        <section id="view-laporan" class="app-view hidden space-y-4 sm:space-y-5">
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-extrabold text-slate-900 text-base sm:text-lg">Laporan Keuangan & Operasional</h2>
+                    <p class="text-xs text-slate-500">Terbuka untuk seluruh warga dan pengurus sebagai wujud transparansi kas IPKL/IPL</p>
+                </div>
+                <div class="grid grid-cols-2 sm:flex gap-2">
+                    <button type="button" onclick="copyWhatsAppReport()" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold">📋 Salin WA</button>
+                    <button type="button" onclick="window.print()" class="min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 active:scale-95 text-slate-800 text-xs font-bold">🖨️ Cetak PDF</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3">
+                    <h3 class="font-bold text-slate-900 text-sm">Kepatuhan Pembayaran Iuran per Blok</h3>
+                    <div id="report-block-compliance" class="space-y-3"></div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3">
+                    <h3 class="font-bold text-slate-900 text-sm">Pratinjau Ringkasan Grup WhatsApp Warga</h3>
+                    <pre id="report-wa-preview" class="p-3.5 rounded-xl bg-slate-900 text-emerald-300 text-xs font-mono whitespace-pre-wrap leading-relaxed"></pre>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- MOBILE FIXED BOTTOM NAVIGATION BAR -->
+    <nav id="mobile-bottom-nav" class="hidden md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-40 px-1.5 pt-1.5 pb-safe shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
+        <div id="mobile-bottom-nav-items" class="flex items-stretch justify-around gap-1"></div>
+    </nav>
+
+    <!-- MODAL OVERLAY -->
+    <div id="modal-overlay" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-2xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="mobile-sheet-enter bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border-t sm:border border-slate-200 p-5 sm:p-6 pb-safe space-y-4">
+            <div class="w-10 h-1.5 rounded-full bg-slate-300 mx-auto sm:hidden -mt-1 mb-1"></div>
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="modal-title" class="font-extrabold text-slate-900 text-base pr-2">Modal</h3>
+                <button type="button" onclick="closeModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-600 font-bold text-sm shrink-0">✕</button>
+            </div>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-container" class="fixed bottom-20 md:bottom-5 inset-x-4 sm:inset-x-auto sm:right-4 z-50 space-y-2 sm:max-w-sm sm:w-full pointer-events-none"></div>
+
+    <!-- Entry Point ES Module -->
+    <script type="module" src="./src/main.js"></script>
+</body>
+</html>
