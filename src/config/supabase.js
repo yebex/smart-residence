@@ -6,8 +6,8 @@
  * 3. Salin "anon public key" ke SUPABASE_ANON_KEY
  */
 export const SUPABASE_CONFIG = {
-  url: 'https://YOUR-PROJECT-ID.supabase.co',
-  anonKey: 'YOUR-SUPABASE-ANON-PUBLIC-KEY'
+  url: 'https://ixtmsqttkagulskggncu.supabase.co',
+  anonKey: 'sb_publishable_8a9Iw5DyXwUDapd3I3O9Wg_hpN8UNSm'
 };
 
 /**
@@ -16,6 +16,8 @@ export const SUPABASE_CONFIG = {
  */
 export function isSupabaseConfigured() {
   return (
+    Boolean(SUPABASE_CONFIG.url) &&
+    Boolean(SUPABASE_CONFIG.anonKey) &&
     SUPABASE_CONFIG.url.startsWith('https://') &&
     !SUPABASE_CONFIG.url.includes('YOUR-PROJECT-ID') &&
     !SUPABASE_CONFIG.anonKey.includes('YOUR-SUPABASE-ANON-PUBLIC-KEY')
