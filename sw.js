@@ -1,5 +1,5 @@
 // Nama versi cache — ubah angkanya setiap kali Anda melakukan update kode besar
-const CACHE_NAME = 'smartresidence-v1';
+const CACHE_NAME = 'smartresidence-v2';
 
 // Daftar file inti yang disimpan di cache perangkat untuk akses cepat / offline
 const CORE_ASSETS = [
@@ -7,6 +7,7 @@ const CORE_ASSETS = [
   './index.html',
   './manifest.json',
   './assets/css/custom.css',
+  './src/config/appMode.js',
   './src/config/permissions.js',
   './src/config/supabase.js',
   './src/core/storage.js'

@@ -1,4 +1,5 @@
 import { ROLE_PERMISSIONS } from './config/permissions.js';
+import { isDemoMode } from './config/appMode.js';
 import { appState, loadAppState, saveAppState } from './core/state.js';
 import { showToast, openModal, closeModal, renderSOSBanner, triggerSOSAlert, resolveSOSAlert } from './core/ui.js';
 
@@ -170,15 +171,17 @@ Object.assign(window, {
   addBlacklistPlate, removeBlacklistPlate, createNewPoll
 });
 
-// Event delegation cadangan untuk tombol Demo Profil
-document.addEventListener('click', (e) => {
-  const demoBtn = e.target.closest('[data-demo-role]');
-  if (demoBtn) {
-    e.preventDefault();
-    const role = demoBtn.getAttribute('data-demo-role');
-    if (role) quickSwitchRole(role, authDeps);
-  }
-});
+// Event delegation cadangan untuk tombol Demo Profil (hanya aktif di mode demo)
+if (isDemoMode()) {
+  document.addEventListener('click', (e) => {
+    const demoBtn = e.target.closest('[data-demo-role]');
+    if (demoBtn) {
+      e.preventDefault();
+      const role = demoBtn.getAttribute('data-demo-role');
+      if (role) quickSwitchRole(role, authDeps);
+    }
+  });
+}
 
 // 4. Jalankan Aplikasi
 loadAppState();

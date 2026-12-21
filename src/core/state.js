@@ -1,6 +1,9 @@
 import { StorageSafe } from './storage.js';
+import { isDemoMode } from '../config/appMode.js';
 
-export const STORAGE_KEY = 'smartresidence_v5_3_state';
+export const STORAGE_KEY = isDemoMode()
+  ? 'smartresidence_v5_3_state'
+  : 'smartresidence_v5_3_prod_state';
 
 export function getInitialState() {
   return {

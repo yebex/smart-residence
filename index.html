@@ -6,29 +6,12 @@
     <meta name="theme-color" content="#2563eb">
     <title>SmartResidence v5.4 — Manajemen Perumahan Terpadu</title>
     <link rel="manifest" href="./manifest.json">
+    <script>window.APP_MODE = 'production';</script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./assets/css/custom.css">
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col overflow-x-hidden">
-
-    <!-- Top Quick-Switch & System Bar -->
-    <div class="bg-slate-900 text-white px-3 pt-3 pb-2.5 text-xs border-b border-slate-800 relative z-40">
-        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 shrink-0">
-                <span class="px-2 py-0.5 rounded-md bg-blue-600 font-bold text-[10px] tracking-wider uppercase">SR v5.4</span>
-                <span class="text-slate-400 text-[11px]">Ganti Profil Demo:</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" data-demo-role="rt" onclick="window.quickSwitchRole('rt')" class="cursor-pointer touch-manipulation select-none min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-blue-600 active:scale-95 text-[11px] font-bold transition whitespace-nowrap">👑 RT</button>
-                <button type="button" data-demo-role="bendahara" onclick="window.quickSwitchRole('bendahara')" class="cursor-pointer touch-manipulation select-none min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-600 active:scale-95 text-[11px] font-bold transition whitespace-nowrap">💰 Bendahara</button>
-                <button type="button" data-demo-role="admin_it" onclick="window.quickSwitchRole('admin_it')" class="cursor-pointer touch-manipulation select-none min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-purple-600 active:scale-95 text-[11px] font-bold transition whitespace-nowrap">💻 Admin IT</button>
-                <button type="button" data-demo-role="satpam" onclick="window.quickSwitchRole('satpam')" class="cursor-pointer touch-manipulation select-none min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-600 active:scale-95 text-[11px] font-bold transition whitespace-nowrap">🛡️ Satpam</button>
-                <button type="button" data-demo-role="warga" onclick="window.quickSwitchRole('warga')" class="cursor-pointer touch-manipulation select-none min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 active:scale-95 text-[11px] font-bold transition whitespace-nowrap">🏠 Warga</button>
-                <button type="button" onclick="window.resetDemoData()" class="cursor-pointer touch-manipulation select-none min-h-[36px] px-2.5 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-800 active:scale-95 text-rose-200 border border-rose-800 text-[11px] font-bold transition whitespace-nowrap" title="Kembalikan data awal">↻ Reset</button>
-            </div>
-        </div>
-    </div>
 
     <!-- Global SOS Banner -->
     <div id="global-sos-banner" class="hidden bg-rose-600 text-white px-4 py-3 shadow-lg z-40">
@@ -75,45 +58,19 @@
             <div class="text-center space-y-1.5">
                 <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white font-extrabold text-xl flex items-center justify-center mx-auto shadow-md">SR</div>
                 <h1 class="text-xl font-extrabold text-slate-900">Masuk ke SmartResidence</h1>
-                <p class="text-xs text-slate-500">Ketuk langsung salah satu profil demo di bawah atau masuk via OTP / Sosial Media</p>
-            </div>
-
-            <!-- Direct Demo One-Tap Grid -->
-            <div class="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-2.5">
-                <div class="text-xs font-extrabold text-blue-950 flex items-center justify-between">
-                    <span>⚡ Masuk Instan Demo Profil (1-Ketuk):</span>
-                    <span class="text-[10px] font-semibold text-blue-700">Tanpa OTP</span>
-                </div>
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    <button type="button" data-demo-role="rt" onclick="window.quickSwitchRole('rt')" class="cursor-pointer touch-manipulation select-none min-h-[44px] px-3 py-2 rounded-xl bg-white hover:bg-blue-600 hover:text-white active:scale-95 text-blue-900 border border-blue-200 text-xs font-extrabold shadow-2xs transition">👑 Ketua RT</button>
-                    <button type="button" data-demo-role="bendahara" onclick="window.quickSwitchRole('bendahara')" class="cursor-pointer touch-manipulation select-none min-h-[44px] px-3 py-2 rounded-xl bg-white hover:bg-emerald-600 hover:text-white active:scale-95 text-emerald-900 border border-emerald-200 text-xs font-extrabold shadow-2xs transition">💰 Bendahara</button>
-                    <button type="button" data-demo-role="admin_it" onclick="window.quickSwitchRole('admin_it')" class="cursor-pointer touch-manipulation select-none min-h-[44px] px-3 py-2 rounded-xl bg-white hover:bg-purple-600 hover:text-white active:scale-95 text-purple-900 border border-purple-200 text-xs font-extrabold shadow-2xs transition">💻 Admin IT</button>
-                    <button type="button" data-demo-role="satpam" onclick="window.quickSwitchRole('satpam')" class="cursor-pointer touch-manipulation select-none min-h-[44px] px-3 py-2 rounded-xl bg-white hover:bg-amber-600 hover:text-white active:scale-95 text-amber-900 border border-amber-200 text-xs font-extrabold shadow-2xs transition">🛡️ Satpam</button>
-                    <button type="button" data-demo-role="warga" onclick="window.quickSwitchRole('warga')" class="col-span-2 sm:col-span-2 cursor-pointer touch-manipulation select-none min-h-[44px] px-3 py-2 rounded-xl bg-white hover:bg-indigo-600 hover:text-white active:scale-95 text-indigo-900 border border-indigo-200 text-xs font-extrabold shadow-2xs transition">🏠 Warga (Unit A-12)</button>
-                </div>
+                <p class="text-xs text-slate-500">Masuk menggunakan nomor WhatsApp OTP atau akun Sosial Media terdaftar</p>
             </div>
 
             <div class="space-y-3.5">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Atau Pilih Akun Manual <span class="text-rose-600">*</span></label>
-                    <select id="login-profile-select" class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm sm:text-xs font-semibold text-slate-800">
-                        <option value="rt">👑 Bpk. Hendra Wijaya — Ketua RT 05 (Unit A-01)</option>
-                        <option value="bendahara">💰 Ibu Ratna Sari — Bendahara Klaster (Unit B-04)</option>
-                        <option value="admin_it">💻 Raka Pratama — Admin IT & Sistem (Unit C-08)</option>
-                        <option value="satpam">🛡️ Pak Dedi Kurniawan — Komandan Satpam (Pos Utama)</option>
-                        <option value="warga">🏠 Bpk. Budi Santoso — Warga Penghuni (Unit A-12)</option>
-                    </select>
-                </div>
-
                 <!-- WhatsApp OTP -->
                 <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
                     <label class="block text-xs font-bold text-slate-800">Login via Nomor WhatsApp OTP</label>
                     <div class="flex flex-col sm:flex-row gap-2">
-                        <input type="tel" id="login-wa-phone" value="081288990011" placeholder="0812xxxxxxxx" class="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm sm:text-xs font-mono">
+                        <input type="tel" id="login-wa-phone" placeholder="0812xxxxxxxx" class="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm sm:text-xs font-mono">
                         <button type="button" onclick="sendMockWhatsAppOTP()" class="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold">Kirim OTP</button>
                     </div>
                     <div id="otp-verify-box" class="hidden space-y-2 pt-1">
-                        <div id="otp-hint-banner" class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl font-medium"></div>
+                        <div id="otp-hint-banner" class="hidden text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl font-medium"></div>
                         <div class="flex gap-2">
                             <input type="text" id="login-otp-input" maxlength="6" placeholder="6 digit OTP" class="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono tracking-widest text-center font-bold">
                             <button type="button" onclick="verifyWhatsAppOTP()" class="min-h-[44px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-bold">Verifikasi</button>

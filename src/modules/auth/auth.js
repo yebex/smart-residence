@@ -1,10 +1,16 @@
 import { DEFAULT_PROFILES, ROLE_PERMISSIONS } from '../../config/permissions.js';
+import { isDemoMode } from '../../config/appMode.js';
+import { isSupabaseConfigured } from '../../config/supabase.js';
 import { appState, getInitialState, replaceAppState, saveAppState, STORAGE_KEY } from '../../core/state.js';
 import { StorageSafe } from '../../core/storage.js';
 
 let generatedOTPCode = '';
 
 export function quickSwitchRole(roleKey, { renderApp, showToast }) {
+  if (!isDemoMode()) {
+    showToast('Fitur ganti profil cepat hanya tersedia di mode demo.', 'error');
+    return;
+  }
   const profile = DEFAULT_PROFILES[roleKey] || DEFAULT_PROFILES.warga;
   const perms = ROLE_PERMISSIONS[roleKey] || ROLE_PERMISSIONS.warga;
   appState.currentUser = { ...profile };
@@ -15,6 +21,10 @@ export function quickSwitchRole(roleKey, { renderApp, showToast }) {
 }
 
 export function resetDemoData({ renderApp, showToast }) {
+  if (!isDemoMode()) {
+    showToast('Reset data demo hanya tersedia di mode demo.', 'error');
+    return;
+  }
   StorageSafe.remove(STORAGE_KEY);
   const currentRole = appState.currentUser ? appState.currentUser.roleKey : null;
   const fresh = getInitialState();
@@ -40,12 +50,23 @@ export function sendMockWhatsAppOTP(showToast) {
     showToast('Masukkan nomor WhatsApp yang valid.', 'error');
     return;
   }
+  if (!isDemoMode()) {
+    if (!isSupabaseConfigured()) {
+      showToast('Layanan OTP WhatsApp production belum terhubung ke backend/Supabase.', 'error');
+      return;
+    }
+    const box = document.getElementById('otp-verify-box');
+    if (box) box.classList.remove('hidden');
+    showToast('Permintaan OTP telah dikirim. Periksa WhatsApp Anda.', 'info');
+    return;
+  }
   generatedOTPCode = String(Math.floor(100000 + Math.random() * 900000));
   const box = document.getElementById('otp-verify-box');
   const hint = document.getElementById('otp-hint-banner');
   const input = document.getElementById('login-otp-input');
   if (box) box.classList.remove('hidden');
   if (hint) {
+    hint.classList.remove('hidden');
     hint.innerHTML = `Simulasi WA terkirim ke <b>${phone}</b>. Kode OTP Anda: <span class="font-mono font-extrabold text-sm underline">${generatedOTPCode}</span>`;
   }
   if (input) input.value = generatedOTPCode;
@@ -53,6 +74,10 @@ export function sendMockWhatsAppOTP(showToast) {
 }
 
 export function verifyWhatsAppOTP(deps) {
+  if (!isDemoMode()) {
+    deps.showToast('Verifikasi OTP production belum terhubung ke backend/Supabase.', 'error');
+    return;
+  }
   const entered = (document.getElementById('login-otp-input')?.value || '').trim();
   if (!generatedOTPCode || entered !== generatedOTPCode) {
     deps.showToast('Kode OTP tidak cocok. Silakan klik Kirim OTP.', 'error');
@@ -63,6 +88,10 @@ export function verifyWhatsAppOTP(deps) {
 }
 
 export function loginWithSocial(provider, { renderApp, showToast }) {
+  if (!isDemoMode()) {
+    showToast(`Login ${provider} production belum terhubung ke backend/Supabase.`, 'error');
+    return;
+  }
   const roleKey = document.getElementById('login-profile-select')?.value || 'warga';
   const profile = DEFAULT_PROFILES[roleKey] || DEFAULT_PROFILES.warga;
   appState.currentUser = { ...profile, authProvider: provider };
