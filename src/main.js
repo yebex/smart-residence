@@ -4,7 +4,7 @@ import { appState, loadAppState, saveAppState } from './core/state.js';
 import { showToast, openModal, closeModal, renderSOSBanner, triggerSOSAlert, resolveSOSAlert } from './core/ui.js';
 
 // Auth & Laporan
-import { quickSwitchRole, resetDemoData, logoutUser, sendMockWhatsAppOTP, verifyWhatsAppOTP, loginWithSocial } from './modules/auth/auth.js';
+import { quickSwitchRole, resetDemoData, logoutUser, sendMockWhatsAppOTP, verifyWhatsAppOTP, loginWithSocial, restoreProductionSession } from './modules/auth/auth.js';
 import { renderLaporanView, copyWhatsAppReport } from './modules/laporan/reportView.js';
 
 // Warga
@@ -186,3 +186,6 @@ if (isDemoMode()) {
 // 4. Jalankan Aplikasi
 loadAppState();
 renderApp();
+if (!isDemoMode()) {
+  restoreProductionSession(authDeps);
+}

@@ -3,6 +3,12 @@ import { isDemoMode } from '../../config/appMode.js';
 import { isSupabaseConfigured } from '../../config/supabase.js';
 import { appState, getInitialState, replaceAppState, saveAppState, STORAGE_KEY } from '../../core/state.js';
 import { StorageSafe } from '../../core/storage.js';
+import {
+  signInWithGoogle,
+  getCurrentSession,
+  signOutSupabase,
+  buildProfileFromSession
+} from '../../services/supabaseAuth.js';
 
 let generatedOTPCode = '';
 
@@ -40,8 +46,40 @@ export function resetDemoData({ renderApp, showToast }) {
 export function logoutUser({ renderApp, showToast }) {
   appState.currentUser = null;
   saveAppState();
+  if (!isDemoMode() && isSupabaseConfigured()) {
+    signOutSupabase().catch(console.error);
+  }
   renderApp();
   showToast('Anda telah keluar dari sesi.', 'info');
+}
+
+export async function restoreProductionSession({ renderApp, showToast }) {
+  if (isDemoMode() || !isSupabaseConfigured()) return;
+  try {
+    const session = await getCurrentSession();
+    if (session) {
+      const profile = await buildProfileFromSession(session);
+      if (profile) {
+        const isFreshLogin = !appState.currentUser || appState.currentUser.id !== profile.id;
+        appState.currentUser = profile;
+        const perms = ROLE_PERMISSIONS[profile.roleKey] || ROLE_PERMISSIONS.warga;
+        if (!perms.tabs.includes(appState.activeTab)) {
+          appState.activeTab = perms.defaultTab;
+        }
+        saveAppState();
+        renderApp();
+        if (isFreshLogin) {
+          showToast(`Berhasil masuk sebagai ${profile.name} (${perms.roleLabel})`, 'success');
+        }
+      }
+    } else if (appState.currentUser?.authProvider === 'Google') {
+      appState.currentUser = null;
+      saveAppState();
+      renderApp();
+    }
+  } catch (err) {
+    console.error('Gagal memulihkan sesi Supabase:', err);
+  }
 }
 
 export function sendMockWhatsAppOTP(showToast) {
@@ -87,9 +125,23 @@ export function verifyWhatsAppOTP(deps) {
   quickSwitchRole(roleKey, deps);
 }
 
-export function loginWithSocial(provider, { renderApp, showToast }) {
+export async function loginWithSocial(provider, { renderApp, showToast }) {
   if (!isDemoMode()) {
-    showToast(`Login ${provider} production belum terhubung ke backend/Supabase.`, 'error');
+    if (provider === 'Google') {
+      if (!isSupabaseConfigured()) {
+        showToast('Konfigurasi Supabase belum diisi.', 'error');
+        return;
+      }
+      try {
+        showToast('Mengarahkan ke halaman login Google...', 'info');
+        await signInWithGoogle();
+      } catch (err) {
+        console.error('Google OAuth error:', err);
+        showToast(`Gagal memulai login Google: ${err?.message || 'periksa pengaturan provider di Supabase.'}`, 'error');
+      }
+      return;
+    }
+    showToast(`Login ${provider} production belum diaktifkan.`, 'error');
     return;
   }
   const roleKey = document.getElementById('login-profile-select')?.value || 'warga';
