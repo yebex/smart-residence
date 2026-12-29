@@ -1,5 +1,7 @@
 import { appState, saveAppState } from '../../core/state.js';
+import { isDemoMode } from '../../config/appMode.js';
 import { openModal, closeModal, recordAudit, showToast } from '../../core/ui.js';
+import { approveRegistrationInSupabase } from '../../services/supabaseAuth.js';
 import { renderResidentsAdmin } from './residents.js';
 import { renderStaffAdmin } from './staffMaster.js';
 import { renderAuditAndBlacklist } from './auditLog.js';
@@ -38,6 +40,30 @@ export function renderAdminView() {
         ${(currentRole === 'bendahara' && !p.bendaharaApproved) ? `<button type="button" onclick="approvePendingCommittee('${p.id}', 'bendahara')" class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">✓ Setujui (Bendahara)</button>` : ''}
       </div>
     </div>`).join('');
+
+  const regBox = document.getElementById('pending-registrations-box');
+  if (regBox) {
+    const regs = appState.pendingRegistrations || [];
+    regBox.innerHTML = regs.map((r) => `
+      <div class="p-3.5 rounded-2xl border border-indigo-300 bg-indigo-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div class="space-y-0.5">
+          <div class="font-extrabold text-indigo-950">⏳ Pendaftaran ${r.regType === 'warga' ? 'Warga' : 'Karyawan'}: ${r.fullName} (${r.email})</div>
+          <div class="text-[11px] text-indigo-900">
+            ${r.regType === 'warga'
+              ? `${r.block} • Unit ${r.unit} • ${r.occupancy} • NIK ${r.nik} • KTP: <b>${r.ktpFile || '-'}</b>`
+              : `Jabatan: <b>${r.division}</b>`}
+          </div>
+          <div class="text-[11px] text-indigo-800">
+            Admin IT: <b>${r.adminItApproved ? '✓ Sudah' : '⏳ Belum'}</b> •
+            Ketua RT: <b>${r.rtApproved ? '✓ Sudah' : '⏳ Belum'}</b>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          ${(currentRole === 'admin_it' && !r.adminItApproved) ? `<button type="button" onclick="approvePendingRegistration('${r.id}', 'admin_it')" class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-purple-600 text-white font-bold">✓ Setujui (Admin IT)</button>` : ''}
+          ${(currentRole === 'rt' && !r.rtApproved) ? `<button type="button" onclick="approvePendingRegistration('${r.id}', 'rt')" class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-blue-600 text-white font-bold">✓ Setujui (Ketua RT)</button>` : ''}
+        </div>
+      </div>`).join('');
+  }
 
   document.getElementById('admin-committee-mobile').innerHTML = appState.committee.map((c) => `
     <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2 text-xs">
@@ -117,6 +143,64 @@ export function saveNewCommittee(e) {
   saveAppState();
   renderAdminView();
   showToast('Pengajuan pengurus masuk antrean persetujuan Ketua RT & Bendahara.', 'info');
+}
+
+export async function approvePendingRegistration(reqId, approverRole) {
+  const list = appState.pendingRegistrations || [];
+  const req = list.find((r) => String(r.id) === String(reqId));
+  if (!req) return;
+
+  if (approverRole === 'admin_it') req.adminItApproved = true;
+  if (approverRole === 'rt') req.rtApproved = true;
+
+  if (!isDemoMode()) {
+    try {
+      await approveRegistrationInSupabase(req.id, approverRole, req);
+    } catch (err) {
+      console.error('Gagal update approval ke Supabase:', err);
+    }
+  }
+
+  if (req.adminItApproved && req.rtApproved) {
+    appState.pendingRegistrations = list.filter((r) => String(r.id) !== String(reqId));
+    if (req.regType === 'warga') {
+      const exists = appState.residents.find((x) => x.unit === req.unit);
+      if (!exists) {
+        const nextCode = 100 + Math.floor(Math.random() * 899);
+        appState.residents.push({
+          unit: req.unit,
+          block: req.block,
+          name: req.fullName,
+          nik: req.nik,
+          occupancy: req.occupancy,
+          ipkl: req.occupancy === 'Rumah Kosong' ? 100000 : 150000,
+          ipl: req.occupancy === 'Rumah Kosong' ? 50000 : 100000,
+          uniqueCode: nextCode,
+          paid: false,
+          ktpFile: req.ktpFile || '',
+          kkFile: ''
+        });
+      }
+      recordAudit(`Double Approval lengkap: Akun Warga ${req.fullName} (Unit ${req.unit}) diaktifkan.`);
+    } else {
+      appState.staff.push({
+        id: 'STF-' + Date.now().toString().slice(-3),
+        name: req.fullName,
+        division: req.division,
+        zone: 'Gerbang Utama',
+        schedule: 'Sif Pagi (07:00 - 19:00)',
+        active: true
+      });
+      recordAudit(`Double Approval lengkap: Akun Karyawan ${req.fullName} (${req.division}) diaktifkan.`);
+    }
+    showToast(`Double approval lengkap! ${req.fullName} resmi aktif.`, 'success');
+  } else {
+    recordAudit(`Menyetujui pendaftaran ${req.fullName} sebagai ${approverRole}. Menunggu pihak kedua.`);
+    showToast('Persetujuan tercatat. Menunggu approval kedua.', 'info');
+  }
+
+  saveAppState();
+  renderAdminView();
 }
 
 export function approvePendingCommittee(id, approverRole) {

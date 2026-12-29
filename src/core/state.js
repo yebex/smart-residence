@@ -35,6 +35,7 @@ export function getInitialState() {
     pendingCommittee: [
       { id: 'REQ-01', name: 'Ibu Maya Putri', unit: 'A-09', position: 'Sekretaris & Humas', roleKey: 'rt', phone: '081277008899', term: '2025 - 2028', rtApproved: true, bendaharaApproved: false }
     ],
+    pendingRegistrations: [],
     residents: [
       { unit: 'A-01', block: 'Blok A', name: 'Bpk. Hendra Wijaya', nik: '3671011203800001', occupancy: 'Pemilik', ipkl: 150000, ipl: 100000, uniqueCode: 101, paid: true, ktpFile: 'ktp_hendra.jpg', kkFile: 'kk_hendra.pdf' },
       { unit: 'A-12', block: 'Blok A', name: 'Bpk. Budi Santoso', nik: '3671012405850002', occupancy: 'Pemilik', ipkl: 150000, ipl: 100000, uniqueCode: 112, paid: false, ktpFile: 'ktp_budi.jpg', kkFile: 'kk_budi.jpg' },

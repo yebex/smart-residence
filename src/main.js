@@ -5,6 +5,7 @@ import { showToast, openModal, closeModal, renderSOSBanner, triggerSOSAlert, res
 
 // Auth & Laporan
 import { quickSwitchRole, resetDemoData, logoutUser, sendMockWhatsAppOTP, verifyWhatsAppOTP, loginWithSocial, restoreProductionSession } from './modules/auth/auth.js';
+import { renderOnboardingView, switchOnboardingType, setOnboardingKtpFile, submitOnboardingForm, checkOnboardingApprovalStatus, loadOnboardingStatusFromServer } from './modules/auth/onboarding.js';
 import { renderLaporanView, copyWhatsAppReport } from './modules/laporan/reportView.js';
 
 // Warga
@@ -25,7 +26,7 @@ import { renderSatpamView, toggleOfflineMode, checkInGuestPass, submitWalkInGues
 import { receiveCourierParcel, pickupCourierParcel } from './modules/satpam/parcelDesk.js';
 
 // Admin
-import { switchAdminSubTab, renderAdminView, openAddCommitteeModal, saveNewCommittee, approvePendingCommittee, openEditCommitteeModal, saveEditCommittee, toggleCommitteeStatus, openManageCommitteeDropdownsModal, addCommitteeDropdownItem, editCommitteeDropdownItem, deleteCommitteeDropdownItem } from './modules/admin/committee.js';
+import { switchAdminSubTab, renderAdminView, openAddCommitteeModal, saveNewCommittee, approvePendingCommittee, approvePendingRegistration, openEditCommitteeModal, saveEditCommittee, toggleCommitteeStatus, openManageCommitteeDropdownsModal, addCommitteeDropdownItem, editCommitteeDropdownItem, deleteCommitteeDropdownItem } from './modules/admin/committee.js';
 import { setTempUpload, generateUnique3DigitCode, openAddResidentModal, saveNewResident, openEditResidentModal, saveEditResident, openManageResidentDropdownsModal, addResidentDropdownItem, editResidentDropdownItem, deleteResidentDropdownItem } from './modules/admin/residents.js';
 import { openAddStaffModal, saveNewStaff, openEditStaffModal, saveEditStaff, toggleStaffStatus, openManageStaffDropdownsModal, addStaffDropdownItem, editStaffDropdownItem, deleteStaffDropdownItem } from './modules/admin/staffMaster.js';
 import { addBlacklistPlate, removeBlacklistPlate, createNewPoll } from './modules/admin/auditLog.js';
@@ -98,11 +99,17 @@ function renderApp() {
   const topNav = document.getElementById('main-nav-tabs');
   const bottomNav = document.getElementById('mobile-bottom-nav-items');
 
+  const isOnboarding = appState.activeTab === 'view-onboarding';
   if (topNav) {
+    topNav.classList.toggle('hidden', isOnboarding);
     topNav.innerHTML = allowedNav.map((item) => {
       const active = appState.activeTab === item.id;
       return `<button type="button" onclick="switchTab('${item.id}')" class="cursor-pointer min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap ${active ? 'bg-blue-600 text-white shadow-2xs' : 'text-slate-600 hover:bg-slate-100'}">${item.label}</button>`;
     }).join('');
+  }
+
+  if (mobileNav) {
+    mobileNav.classList.toggle('hidden', isOnboarding);
   }
 
   if (bottomNav) {
@@ -121,7 +128,8 @@ function renderApp() {
     if (isAct && sec.id === 'view-karyawan') sec.classList.add('grid');
   });
 
-  if (appState.activeTab === 'view-warga') renderWargaView();
+  if (appState.activeTab === 'view-onboarding') renderOnboardingView();
+  else if (appState.activeTab === 'view-warga') renderWargaView();
   else if (appState.activeTab === 'view-bendahara') renderBendaharaView();
   else if (appState.activeTab === 'view-karyawan') renderKaryawanView();
   else if (appState.activeTab === 'view-satpam') renderSatpamView();
@@ -137,7 +145,8 @@ Object.assign(window, {
   triggerSOSAlert: () => triggerSOSAlert(renderApp),
   resolveSOSAlert: () => resolveSOSAlert(renderApp),
 
-  // Auth
+  // Onboarding & Auth
+  switchOnboardingType, setOnboardingKtpFile, submitOnboardingForm, checkOnboardingApprovalStatus,
   quickSwitchRole: (roleKey) => quickSwitchRole(roleKey, authDeps),
   resetDemoData: () => resetDemoData(authDeps),
   logoutUser: () => logoutUser(authDeps),
@@ -166,7 +175,7 @@ Object.assign(window, {
 
   // Admin
   switchAdminSubTab,
-  openAddCommitteeModal, saveNewCommittee, approvePendingCommittee,
+  openAddCommitteeModal, saveNewCommittee, approvePendingCommittee, approvePendingRegistration,
   openEditCommitteeModal, saveEditCommittee, toggleCommitteeStatus,
   openManageCommitteeDropdownsModal, addCommitteeDropdownItem, editCommitteeDropdownItem, deleteCommitteeDropdownItem,
   setTempUpload, generateUnique3DigitCode, openAddResidentModal, saveNewResident,
@@ -192,5 +201,9 @@ if (isDemoMode()) {
 loadAppState();
 renderApp();
 if (!isDemoMode()) {
-  restoreProductionSession(authDeps);
+  restoreProductionSession(authDeps).then(() => {
+    if (appState.currentUser?.roleKey === 'pending') {
+      loadOnboardingStatusFromServer();
+    }
+  });
 }

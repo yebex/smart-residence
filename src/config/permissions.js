@@ -47,10 +47,16 @@ export const ROLE_PERMISSIONS = {
     defaultTab: 'view-warga',
     canEditKas: false
   },
+  karyawan: {
+    roleLabel: 'Karyawan Lapangan',
+    tabs: ['view-karyawan'],
+    defaultTab: 'view-karyawan',
+    canEditKas: false
+  },
   pending: {
-    roleLabel: 'Akun Baru (Belum Tertaut)',
-    tabs: ['view-warga'],
-    defaultTab: 'view-warga',
+    roleLabel: 'Pendaftaran Akun Baru',
+    tabs: ['view-onboarding'],
+    defaultTab: 'view-onboarding',
     canEditKas: false
   }
 };

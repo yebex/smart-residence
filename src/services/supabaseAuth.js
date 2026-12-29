@@ -103,3 +103,65 @@ export async function buildProfileFromSession(session) {
     authProvider: 'Google'
   };
 }
+
+export async function fetchMyRegistrationRequest(email) {
+  const supabase = getSupabaseClient();
+  if (!supabase || !email) return null;
+  const { data, error } = await supabase
+    .from('registration_requests')
+    .select('*')
+    .eq('email', email.toLowerCase())
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
+export async function submitRegistrationRequest(req) {
+  const supabase = getSupabaseClient();
+  if (!supabase) return null;
+  const payload = {
+    email: (req.email || '').toLowerCase(),
+    auth_user_id: req.authUserId || null,
+    reg_type: req.regType,
+    full_name: req.fullName,
+    block: req.block || null,
+    unit: req.unit || null,
+    nik: req.nik || null,
+    occupancy: req.occupancy || null,
+    ktp_file: req.ktpFile || null,
+    division: req.division || null,
+    admin_it_approved: false,
+    rt_approved: false,
+    status: 'pending'
+  };
+  const { data, error } = await supabase
+    .from('registration_requests')
+    .insert(payload)
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function approveRegistrationInSupabase(reqId, approverRole, currentReq) {
+  const supabase = getSupabaseClient();
+  if (!supabase) return null;
+  const nextAdminIt = approverRole === 'admin_it' ? true : Boolean(currentReq.adminItApproved);
+  const nextRt = approverRole === 'rt' ? true : Boolean(currentReq.rtApproved);
+  const nextStatus = nextAdminIt && nextRt ? 'approved' : 'pending';
+  const { data, error } = await supabase
+    .from('registration_requests')
+    .update({
+      admin_it_approved: nextAdminIt,
+      rt_approved: nextRt,
+      status: nextStatus,
+      updated_at: new Date().toISOString()
+    })
+    .eq('id', reqId)
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
