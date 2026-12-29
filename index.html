@@ -62,18 +62,21 @@
             </div>
 
             <div class="space-y-3.5">
-                <!-- WhatsApp OTP -->
-                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-                    <label class="block text-xs font-bold text-slate-800">Login via Nomor WhatsApp OTP</label>
+                <!-- WhatsApp OTP (Belum Aktif) -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5 opacity-80">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="block text-xs font-bold text-slate-500">Login via Nomor WhatsApp OTP</label>
+                        <span class="px-2 py-0.5 rounded-md bg-slate-200 text-slate-500 text-[10px] font-semibold">Belum Aktif</span>
+                    </div>
                     <div class="flex flex-col sm:flex-row gap-2">
-                        <input type="tel" id="login-wa-phone" placeholder="0812xxxxxxxx" class="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm sm:text-xs font-mono">
-                        <button type="button" onclick="sendMockWhatsAppOTP()" class="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold">Kirim OTP</button>
+                        <input type="tel" id="login-wa-phone" placeholder="0812xxxxxxxx" disabled class="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 text-sm sm:text-xs font-mono cursor-not-allowed">
+                        <button type="button" disabled onclick="sendMockWhatsAppOTP()" class="min-h-[44px] px-4 py-2 rounded-xl bg-slate-300 text-slate-500 text-xs font-bold cursor-not-allowed">Kirim OTP</button>
                     </div>
                     <div id="otp-verify-box" class="hidden space-y-2 pt-1">
                         <div id="otp-hint-banner" class="hidden text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl font-medium"></div>
                         <div class="flex gap-2">
-                            <input type="text" id="login-otp-input" maxlength="6" placeholder="6 digit OTP" class="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono tracking-widest text-center font-bold">
-                            <button type="button" onclick="verifyWhatsAppOTP()" class="min-h-[44px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-bold">Verifikasi</button>
+                            <input type="text" id="login-otp-input" maxlength="6" placeholder="6 digit OTP" disabled class="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 text-sm font-mono tracking-widest text-center font-bold cursor-not-allowed">
+                            <button type="button" disabled onclick="verifyWhatsAppOTP()" class="min-h-[44px] px-4 py-2 rounded-xl bg-slate-300 text-slate-500 text-xs font-bold cursor-not-allowed">Verifikasi</button>
                         </div>
                     </div>
                 </div>
@@ -88,8 +91,8 @@
                     <button type="button" onclick="loginWithSocial('Google')" class="min-h-[44px] py-2.5 px-3 rounded-xl border border-slate-300 hover:bg-slate-50 active:scale-95 text-xs font-bold text-slate-800 flex items-center justify-center gap-2 transition">
                         <span class="text-rose-600 font-extrabold text-sm">G</span> Akun Google
                     </button>
-                    <button type="button" onclick="loginWithSocial('Facebook')" class="min-h-[44px] py-2.5 px-3 rounded-xl border border-slate-300 hover:bg-slate-50 active:scale-95 text-xs font-bold text-slate-800 flex items-center justify-center gap-2 transition">
-                        <span class="text-blue-600 font-extrabold text-sm">f</span> Facebook
+                    <button type="button" disabled title="Fitur login Facebook belum aktif" onclick="loginWithSocial('Facebook')" class="min-h-[44px] py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-100 text-xs font-bold text-slate-400 flex items-center justify-center gap-2 cursor-not-allowed">
+                        <span class="text-slate-400 font-extrabold text-sm">f</span> Facebook
                     </button>
                 </div>
             </div>
