@@ -1,4 +1,4 @@
-# SmartResidence (v5.4 Modular)
+# SmartResidence
 
 ## Arsitektur & Tech Stack
 - Static WebApp (Zero-cost hosting: GitHub + Cloudflare Pages).
