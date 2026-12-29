@@ -50,23 +50,43 @@ export async function buildProfileFromSession(session) {
   if (!user) return null;
 
   const meta = user.user_metadata || {};
-  let roleKey = 'warga';
-  let unit = '-';
+  // Default aman: akun baru berstatus 'pending' (akses menu terbatas) sampai ditautkan ke unit/peran oleh Admin/RT
+  let roleKey = 'pending';
+  let unit = '';
+  let residentType = null;
+  let linked = false;
 
-  // Cek tabel user_roles jika sudah dibuat di Supabase (default aman: 'warga')
+  // Cek tabel user_roles jika sudah dibuat di Supabase
   try {
     const supabase = getSupabaseClient();
     if (supabase && user.email) {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('user_roles')
-        .select('role_key, unit')
+        .select('role_key, unit, resident_type')
         .eq('email', user.email.toLowerCase())
         .maybeSingle();
-      if (data?.role_key) roleKey = data.role_key;
-      if (data?.unit) unit = data.unit;
+
+      if (!error && data?.role_key) {
+        roleKey = data.role_key;
+        unit = data.unit || '';
+        residentType = data.resident_type || null;
+        linked = Boolean(unit && unit !== '-');
+      } else if (error) {
+        // Fallback jika kolom resident_type belum ada di tabel lama
+        const fallback = await supabase
+          .from('user_roles')
+          .select('role_key, unit')
+          .eq('email', user.email.toLowerCase())
+          .maybeSingle();
+        if (fallback.data?.role_key) {
+          roleKey = fallback.data.role_key;
+          unit = fallback.data.unit || '';
+          linked = Boolean(unit && unit !== '-');
+        }
+      }
     }
   } catch {
-    // Jika tabel user_roles belum ada, tetap gunakan role default 'warga'
+    // Jika tabel user_roles belum ada, tetap gunakan role terbatas 'pending'
   }
 
   return {
@@ -75,6 +95,9 @@ export async function buildProfileFromSession(session) {
     name: meta.full_name || meta.name || user.email || 'Pengguna Google',
     roleKey,
     unit,
+    residentType,
+    linked,
+    linkStatus: linked ? 'linked' : 'unlinked',
     phone: user.phone || '-',
     avatarUrl: meta.avatar_url || meta.picture || '',
     authProvider: 'Google'

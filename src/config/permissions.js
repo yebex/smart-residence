@@ -46,6 +46,12 @@ export const ROLE_PERMISSIONS = {
     tabs: ['view-warga', 'view-laporan'],
     defaultTab: 'view-warga',
     canEditKas: false
+  },
+  pending: {
+    roleLabel: 'Akun Baru (Belum Tertaut)',
+    tabs: ['view-warga'],
+    defaultTab: 'view-warga',
+    canEditKas: false
   }
 };
 

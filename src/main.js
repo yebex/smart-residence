@@ -81,12 +81,17 @@ function renderApp() {
   mobileNav?.classList.remove('hidden');
 
   const user = appState.currentUser;
-  const perms = ROLE_PERMISSIONS[user.roleKey] || ROLE_PERMISSIONS.warga;
+  const fallbackPerms = isDemoMode() ? ROLE_PERMISSIONS.warga : ROLE_PERMISSIONS.pending;
+  const perms = ROLE_PERMISSIONS[user.roleKey] || fallbackPerms;
   if (!perms.tabs.includes(appState.activeTab)) appState.activeTab = perms.defaultTab;
 
   const infoEl = document.getElementById('header-user-info');
   const badgeEl = document.getElementById('header-role-badge');
-  if (infoEl) infoEl.textContent = `${user.name} • Unit ${user.unit}`;
+  if (infoEl) {
+    infoEl.textContent = user.unit
+      ? `${user.name} • Unit ${user.unit}`
+      : `${user.name} • Belum Tertaut Unit`;
+  }
   if (badgeEl) badgeEl.textContent = perms.roleLabel;
 
   const allowedNav = NAV_ITEMS.filter((item) => perms.tabs.includes(item.id));

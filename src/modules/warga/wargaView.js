@@ -1,4 +1,5 @@
 import { appState, saveAppState } from '../../core/state.js';
+import { isDemoMode } from '../../config/appMode.js';
 import { formatRupiah } from '../../utils/formatters.js';
 
 export function switchWargaSubTab(sub) {
@@ -8,7 +9,58 @@ export function switchWargaSubTab(sub) {
 }
 
 export function renderWargaView() {
-  const userUnit = appState.currentUser?.unit || 'A-12';
+  const user = appState.currentUser;
+  const isUnlinkedAccount =
+    user?.roleKey === 'pending' || (!isDemoMode() && !user?.unit);
+
+  ['iuran', 'tamu', 'komunitas'].forEach((t) => {
+    const btn = document.getElementById(`wsub-btn-${t}`);
+    const pnl = document.getElementById(`wsub-panel-${t}`);
+    const isAct = appState.activeWargaSubTab === t;
+    if (btn) btn.className = `wsub-btn min-h-[42px] px-2.5 py-2 rounded-xl text-xs font-bold text-center leading-tight ${isAct ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`;
+    if (pnl) {
+      pnl.classList.toggle('hidden', !isAct);
+      if (isAct) pnl.classList.add('grid');
+    }
+  });
+
+  if (isUnlinkedAccount) {
+    document.getElementById('warga-unit-badge').textContent = 'Belum Tertaut Unit';
+    const pill = document.getElementById('warga-status-pill');
+    pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
+    pill.textContent = '⏳ MENUNGGU PENAUTAN ADMIN/RT';
+    document.getElementById('warga-welcome-title').textContent = `Halo, ${user?.name || 'Pengguna Baru'}`;
+    document.getElementById('warga-fee-breakdown').textContent = `Akun ${user?.email || ''} belum ditautkan ke data Pemilik / Penghuni unit. Hubungi pengurus RT untuk aktivasi akses penuh.`;
+
+    document.getElementById('warga-bill-card').innerHTML = `
+      <div class="text-xs text-slate-300 font-semibold">Status Akses Akun</div>
+      <div class="text-lg sm:text-xl font-extrabold tracking-tight">Menunggu Penautan Unit</div>
+      <div class="text-[11px] text-slate-400">Tagihan, riwayat iuran, kode tamu, dan paket akan muncul setelah akun Anda ditautkan ke unit Pemilik / Penghuni oleh Admin/RT.</div>
+    `;
+    document.getElementById('warga-payment-history').innerHTML =
+      `<div class="p-4 rounded-xl bg-slate-50 text-xs text-slate-500 text-center">Belum ada unit tertaut untuk menampilkan riwayat pembayaran.</div>`;
+    document.getElementById('warga-guest-passes').innerHTML =
+      `<div class="p-3 rounded-xl bg-slate-50 text-xs text-slate-500 text-center">Fitur izin tamu aktif setelah akun ditautkan ke unit.</div>`;
+    document.getElementById('warga-parcels-list').innerHTML =
+      `<div class="p-3 rounded-xl bg-slate-50 text-xs text-slate-500">Daftar paket aktif setelah akun ditautkan ke unit.</div>`;
+    document.getElementById('warga-evoting-box').innerHTML =
+      `<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-500 text-center">Hak suara e-voting aktif setelah akun ditautkan ke unit Pemilik / Penghuni.</div>`;
+
+    document.getElementById('warga-fasum-list').innerHTML = appState.bookings.map((b) => `
+      <div class="p-2.5 rounded-xl border border-slate-200 text-xs flex justify-between items-center">
+        <div><div class="font-bold text-slate-800">${b.facility}</div><div class="text-[11px] text-slate-500">${b.date} • ${b.event}</div></div>
+        <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold text-[10px]">Unit ${b.unit}</span>
+      </div>`).join('');
+
+    document.getElementById('warga-umkm-list').innerHTML = appState.umkm.map((u) => `
+      <div class="p-2.5 rounded-xl border border-slate-200 text-xs flex items-center justify-between gap-2">
+        <div><div class="font-bold text-slate-900">${u.name}</div><div class="text-[11px] text-slate-500">Unit ${u.unit} • ${u.category}</div></div>
+        <a href="https://wa.me/${u.phone}" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-[11px] shrink-0">Chat WA</a>
+      </div>`).join('');
+    return;
+  }
+
+  const userUnit = user?.unit || 'A-12';
   const res = appState.residents.find((r) => r.unit === userUnit) || appState.residents[1] || appState.residents[0];
   const totalFee = res.ipkl + res.ipl + res.uniqueCode;
 
@@ -23,17 +75,6 @@ export function renderWargaView() {
   }
   document.getElementById('warga-welcome-title').textContent = `Halo, ${res.name}`;
   document.getElementById('warga-fee-breakdown').textContent = `Status: ${res.occupancy} • IPKL: ${formatRupiah(res.ipkl)} + IPL: ${formatRupiah(res.ipl)}`;
-
-  ['iuran', 'tamu', 'komunitas'].forEach((t) => {
-    const btn = document.getElementById(`wsub-btn-${t}`);
-    const pnl = document.getElementById(`wsub-panel-${t}`);
-    const isAct = appState.activeWargaSubTab === t;
-    if (btn) btn.className = `wsub-btn min-h-[42px] px-2.5 py-2 rounded-xl text-xs font-bold text-center leading-tight ${isAct ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`;
-    if (pnl) {
-      pnl.classList.toggle('hidden', !isAct);
-      if (isAct) pnl.classList.add('grid');
-    }
-  });
 
   document.getElementById('warga-bill-card').innerHTML = `
     <div class="flex items-center justify-between text-xs text-slate-300">
