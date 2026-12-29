@@ -31,6 +31,19 @@ export async function signInWithGoogle() {
   return data;
 }
 
+export async function signInWithEmailPassword(email, password) {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    throw new Error('Supabase belum dikonfigurasi.');
+  }
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: (email || '').trim().toLowerCase(),
+    password
+  });
+  if (error) throw error;
+  return data;
+}
+
 export async function getCurrentSession() {
   const supabase = getSupabaseClient();
   if (!supabase) return null;

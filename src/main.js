@@ -4,7 +4,7 @@ import { appState, loadAppState, saveAppState } from './core/state.js';
 import { showToast, openModal, closeModal, renderSOSBanner, triggerSOSAlert, resolveSOSAlert } from './core/ui.js';
 
 // Auth & Laporan
-import { quickSwitchRole, resetDemoData, logoutUser, sendMockWhatsAppOTP, verifyWhatsAppOTP, loginWithSocial, restoreProductionSession } from './modules/auth/auth.js';
+import { quickSwitchRole, resetDemoData, logoutUser, sendMockWhatsAppOTP, verifyWhatsAppOTP, loginWithSocial, loginAdminPortal, restoreProductionSession } from './modules/auth/auth.js';
 import { renderOnboardingView, switchOnboardingType, setOnboardingKtpFile, submitOnboardingForm, checkOnboardingApprovalStatus, loadOnboardingStatusFromServer } from './modules/auth/onboarding.js';
 import { renderLaporanView, copyWhatsAppReport } from './modules/laporan/reportView.js';
 
@@ -153,6 +153,7 @@ Object.assign(window, {
   sendMockWhatsAppOTP: () => sendMockWhatsAppOTP(showToast),
   verifyWhatsAppOTP: () => verifyWhatsAppOTP(authDeps),
   loginWithSocial: (provider) => loginWithSocial(provider, authDeps),
+  loginAdminPortal: (e) => loginAdminPortal(e, authDeps),
 
   // Laporan
   renderLaporanView,

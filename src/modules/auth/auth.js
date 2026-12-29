@@ -5,6 +5,7 @@ import { appState, getInitialState, replaceAppState, saveAppState, STORAGE_KEY }
 import { StorageSafe } from '../../core/storage.js';
 import {
   signInWithGoogle,
+  signInWithEmailPassword,
   getCurrentSession,
   signOutSupabase,
   buildProfileFromSession
@@ -55,14 +56,23 @@ export function logoutUser({ renderApp, showToast }) {
 
 export async function restoreProductionSession({ renderApp, showToast }) {
   if (isDemoMode() || !isSupabaseConfigured()) return;
+  const isAdminPortal = typeof window !== 'undefined' && Boolean(window.IS_ADMIN_PORTAL);
   try {
     const session = await getCurrentSession();
     if (session) {
       const profile = await buildProfileFromSession(session);
       if (profile) {
+        if (isAdminPortal && profile.roleKey !== 'rt' && profile.roleKey !== 'admin_it') {
+          await signOutSupabase();
+          appState.currentUser = null;
+          saveAppState();
+          renderApp();
+          showToast('Akses ditolak. Portal ini khusus Ketua RT & Admin IT.', 'error');
+          return;
+        }
         const isFreshLogin = !appState.currentUser || appState.currentUser.id !== profile.id;
         appState.currentUser = profile;
-        const perms = ROLE_PERMISSIONS[profile.roleKey] || ROLE_PERMISSIONS.warga;
+        const perms = ROLE_PERMISSIONS[profile.roleKey] || ROLE_PERMISSIONS.pending;
         if (!perms.tabs.includes(appState.activeTab)) {
           appState.activeTab = perms.defaultTab;
         }
@@ -72,13 +82,45 @@ export async function restoreProductionSession({ renderApp, showToast }) {
           showToast(`Berhasil masuk sebagai ${profile.name} (${perms.roleLabel})`, 'success');
         }
       }
-    } else if (appState.currentUser?.authProvider === 'Google') {
+    } else if (appState.currentUser && !isDemoMode()) {
       appState.currentUser = null;
       saveAppState();
       renderApp();
     }
   } catch (err) {
     console.error('Gagal memulihkan sesi Supabase:', err);
+  }
+}
+
+export async function loginAdminPortal(e, { renderApp, showToast }) {
+  e?.preventDefault?.();
+  if (!isSupabaseConfigured()) {
+    showToast('Konfigurasi Supabase belum diisi.', 'error');
+    return;
+  }
+  const email = (document.getElementById('admin-login-email')?.value || '').trim().toLowerCase();
+  const password = document.getElementById('admin-login-password')?.value || '';
+  if (!email || !password) {
+    showToast('Email dan password wajib diisi.', 'error');
+    return;
+  }
+  try {
+    const data = await signInWithEmailPassword(email, password);
+    const profile = await buildProfileFromSession(data?.session);
+    if (!profile || (profile.roleKey !== 'rt' && profile.roleKey !== 'admin_it')) {
+      await signOutSupabase();
+      showToast('Akses ditolak. Akun ini bukan Ketua RT atau Admin IT.', 'error');
+      return;
+    }
+    const perms = ROLE_PERMISSIONS[profile.roleKey];
+    appState.currentUser = { ...profile, authProvider: 'AdminEmail' };
+    appState.activeTab = perms.defaultTab;
+    saveAppState();
+    renderApp();
+    showToast(`Selamat datang, ${profile.name} (${perms.roleLabel})`, 'success');
+  } catch (err) {
+    console.error('Admin login error:', err);
+    showToast(`Login gagal: ${err?.message || 'email atau password salah.'}`, 'error');
   }
 }
 
